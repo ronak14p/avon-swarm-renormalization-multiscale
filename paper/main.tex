@@ -1,0 +1,398 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,xcolor,hyperref}
+\definecolor{ink}{HTML}{173649}
+\definecolor{sea}{HTML}{006C67}
+\hypersetup{pdfauthor={Ronak Patel (Avon Labs)}, pdftitle={When Block Averages Fail: Renormalization and Training in Tree-Coupled Swarms},colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=sea}
+\pagestyle{myheadings}
+\makeatletter
+\def\@oddhead{\small\color{sea}TREE-COUPLED SWARMS\quad\textbar\quad Ronak Patel\hfil\thepage}
+\makeatother
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\abovedisplayskip}{7pt}
+\setlength{\belowdisplayskip}{7pt}
+\setlength{\emergencystretch}{1em}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert_\infty}
+\newcommand{\topic}[1]{\par\textbf{\color{sea}#1.}\enspace}
+\newcommand{\page}[1]{\newpage\section{#1}}
+\begin{document}
+\thispagestyle{plain}
+{\color{sea}\small\bfseries MULTISCALE CONTROL \quad / \quad RESEARCH ARTICLE}\par
+\vspace{8pt}
+{\color{ink}\fontsize{25}{29}\selectfont\bfseries When Block Averages Fail\par}
+{\color{ink}\fontsize{16}{21}\selectfont Renormalization and Training in Tree-Coupled Swarms\par}
+\vspace{10pt}
+{\large\textbf{Ronak Patel}}\quad Avon Labs\quad
+\href{mailto:ronak@avonlabs.com}{ronak@avonlabs.com}\par
+\vspace{6pt}
+{\color{sea}\hrule}
+\vspace{8pt}
+\textbf{Abstract.}
+Averaging nearby agents can erase a weak directional signal that later controls an entire swarm. We study when that loss can be certified before training. For finite discounted kernels we compute the exact one-step defect of lifting a value through a block partition. We propagate the defect to optimized values, lifted policies and derivatives of discounted return. A separate tree model lets us solve the inverse question. Given only block means, how much of a collective response can any predictor recover? We express the minimax error through the mean absolute deviation of link products about their median. For a single layer of balanced siblings the error equals $\varepsilon\kappa(bg)^L$. It decays, persists or grows according as $g$ lies below, at or above $1/b$.
+
+We use this hidden signal as a common load in a coupled quadratic control problem. One coefficient per scale plus a common response suffices for a policy learned from zero. Orthogonal queries attain the minimax expected excess cost for the unrestricted shared linear model at the design budgets. At 256 agents, 24 scalar queries meet the same risk target as 1,024 queries in a balanced flat fit. Both algorithms admit logarithmic parallel depth. The savings depend on the shared model and the observation protocol.
+\vspace{5pt}
+
+\topic{Why the distinction matters}
+Consider four siblings with values $(-u,-u,u,u)$. Their mean is zero for every $u$. If the final two links are stronger, their parent nevertheless sees a nonzero signal. The signal now looks like an ordinary mean to every ancestor. A good test must measure both the initial loss and the gain on the remaining path.
+
+\topic{Scope}
+Our results concern finite operators, deterministic hierarchical interactions and a stochastic one-stage team. We assume a known partition and allow no pretrained policy. We make no priority claim for aggregation, orthogonal designs or parameter sharing. The quantitative link between the information lost at a block and the resulting cost of training is the focus of this study.
+
+\page{What a coarse state preserves}
+Index the $N=b^L$ agents by words of length $L$ on $b$ letters. Dropping the final letter groups siblings. At level $\ell$, $n=b^{L-\ell}$ sites remain. A site may also carry a finite internal state, in which case the maps below act identically on that coordinate. In the finite Markov model a state is a site with its internal state, such as the location and type of a task routed among agents. A full joint-state chain requires its own partition. Its size need not be $N$.
+
+Write $i\mapsto B(i)$ for a partition into equal blocks. The lift $U$ and restriction $C$ act by
+\[
+ (Uz)_i=z_{B(i)},\qquad (Cv)_B=b^{-1}\sum_{i\in B}v_i,\qquad
+ CU=I,\quad H=UC.
+\]
+Both have induced infinity norm one. The projection $H$ replaces each sibling vector by its mean. For an action $a$, let $P_a$ be a row-stochastic kernel and $r_a$ a column reward. Our operator on these local data is
+\begin{equation}\label{eq:rg}
+ \mathcal R_b(P_a,r_a)=(Q_a,s_a)=(CP_aU,Cr_a).
+\end{equation}
+Thus $Q_a(B,D)$ averages the probability of reaching block $D$ over starting sites in $B$. Nonnegativity and row sums are preserved since $U\one=C\one=\one$ with dimensions understood. Two restrictions compose to uniform averaging over $b^2$ descendants. Substitution in \eqref{eq:rg} proves the corresponding semigroup law at all depths.
+
+\topic{Exact fixed family}
+With $J_n=\one\one^\top/n$, take $P_a^{(n)}=\alpha_a I+(1-\alpha_a)J_n$, $0\le\alpha_a\le1$, and $r_a^{(n)}=d_a\one$. Since $J_n U=U J_{n/b}$ and $C J_n=J_{n/b}C$ by counting, \eqref{eq:rg} keeps $(\alpha_a,d_a)$ unchanged. Both lifting and averaging commute with each linear action update. This is a fixed family under size change. At one site $\alpha_a$ is unidentifiable. More generally a product kernel on the letters loses its final stochastic factor under restriction, because each of its rows sums to one. For averaging arbitrary inputs to commute as well, the discarded factor can be taken doubly stochastic.
+
+\topic{Relation to existing operators}
+The scale interpretation follows Wilson and Kogut \cite{wilson}. Here the projection is specified in advance. Equivalence and approximate abstraction in MDPs \cite{givan,abel} motivate checking reward and transition consistency together. Adaptive aggregation \cite{bert} and one-way multigrid \cite{chow} use coarse problems to accelerate dynamic programming. Algebraic multilevel methods also construct interpolation for Markov chains \cite{bolten}. Our tests concern the error of a specified projection, independently of how a solver selected it.
+
+\page{Bellman commutation and value loss}
+Use common finite actions, $|r_a(i)|\le R$, discount $0\le\gamma<1$, and $V=R/(1-\gamma)$. Define $T_a v=r_a+\gamma P_a v$, $Tv=\max_a T_a v$ componentwise. Primes indicate coarse operators. A fixed policy mixes actions with probabilities constant on each block. Put
+\[
+ e_a=r_a-Us_a,\quad F_a=P_aU-UQ_a,\qquad
+ \delta_\ell=\max_{i,a}\bigl(|e_a(i)|+\gamma V\|F_a(i,:)\|_1\bigr).
+\]
+\begin{theorem}[Two directions of commutation]\label{th:bell}
+The maximum over actions and $\norm{z}\le V$ of $\norm{T_aUz-UT'_az}$ equals $\delta_\ell$. This bounds the same defect for optimization or a lifted policy. In the reverse direction, for fixed action $a$ the exact defect on $\norm{v}\le V$ is $\gamma V\norm{CP_a-Q_aC}$, using maximum absolute row sum for matrices. For optimal values at each scale,
+\[
+ \norm{v_0^*-U_0\cdots U_{L-1}v_L^*}\le
+ S:=\sum_{\ell=0}^{L-1}\frac{\delta_\ell}{1-\gamma}.
+\]
+The full lift of a coarsest optimal policy loses at most $2S$ in value.
+\end{theorem}
+\begin{proof}
+Subtract the updates to obtain $e_a+\gamma F_a z$. The triangle inequality gives the displayed row bound. In a maximizing row choose each $z_j$ equal to $V$ times the sign of $F_a(i,j)$ times the sign of $e_a(i)$, choosing positive sign at zero. Every nonzero contribution then has the same sign. A probability mixture preserves the bound. Lifting duplicates coordinates, hence commutes with maximum, and $|\max x-\max y|\le\max|x-y|$ by evaluating each maximizing index in the other vector. For restriction the rewards cancel and the residual is $\gamma(CP_a-Q_aC)v$. The same sign choice proves equality.
+
+Each update preserves the radius-$V$ ball since $R+\gamma V=V$. Its Lipschitz constant is at most $\gamma$ by row stochasticity and the maximum inequality. Iterations from zero are Cauchy by summing successive differences bounded by $R\gamma^k$ at step $k$. Their limit is fixed by continuity and uniqueness follows by contraction. Insert $T_\ell U_\ell v_{\ell+1}^*$ between adjacent fixed points. Their distance $d$ after lifting obeys $d\le\gamma d+\delta_\ell$. Divide and telescope using $\norm{U_\ell}=1$. Repeat for the optimal coarse policy lifted through each level. Its coarse value equals $v_L^*$, so the two inequalities add.
+\end{proof}
+Zero $e_a,F_a$ means identical rewards and block-transition masses within each block. Reverse optimization needs care. With identity transitions, rewards $(1,0)$ and $(0,1)$, one block and $v=0$, averaging the maximum gives $1$ and maximizing the averages gives $1/2$.
+
+\page{Policy gradients through the same partition}
+Consider a differentiable common parameter $\theta$ and a policy that lifts from the coarsest sites. Mix rewards and transitions to obtain $r,P$ and $s=Cr,Q=CPU$. A dot means a directional derivative in a unit Euclidean direction. All objects below are evaluated at the same $\theta$. Write $e=r-Us$, $F=PU-UQ$, and $v,w$ for the corresponding fixed-policy values. For this direction define
+\[
+ A=\frac{\delta_\ell}{1-\gamma},\qquad
+ D=\frac{\norm{\dot s}+\gamma V\norm{\dot Q}}{1-\gamma},\qquad
+ B_\ell=\frac{\norm{\dot e}+\gamma V\norm{\dot F}
+       +\gamma\norm{\dot P} A+\gamma\norm{F}D}{1-\gamma}.
+\]
+\begin{theorem}[Differentiated closure]\label{th:grad}
+The derivative of one policy evaluation update on lifted inputs $(z,h)$ differs from the lifted coarse derivative by $\dot e+\gamma\dot Fz+\gamma Fh$. On independent balls of radii $V,D$ its exact sup norm is
+\[
+ \max_i\{|\dot e_i|+\gamma V\|\dot F(i,:)\|_1+
+                      \gamma D\|F(i,:)\|_1\}.
+\]
+At stationarity $\norm{\dot v-U\dot w}\le B_\ell$. For an initial distribution $\nu$, the discrepancy in one gradient ascent step of length $\eta\ge0$ on $\nu^\top v_0$ versus the coarsest return is at most $\eta\sup_{\|u\|_2=1}\sum_\ell B_\ell(u)$ in Euclidean norm, using the pushed-forward initial distribution.
+\end{theorem}
+\begin{proof}
+Differentiate the lifted residual with $\dot z=h$. Align both vectors independently with a maximizing row as in Theorem~\ref{th:bell}. The series $\sum_{j\ge0}(\gamma P)^j$ converges in norm, and multiplication by $I-\gamma P$ telescopes to $I$. Its norm is at most $(1-\gamma)^{-1}$, also for $Q$. The inverse is differentiable by the finite adjugate formula since its determinant is nonzero. Differentiating the coarse equation gives $(I-\gamma Q)\dot w=\dot s+\gamma\dot Qw$, hence $\norm{\dot w}\le D$. Similarly, subtraction gives exactly
+\[
+ (I-\gamma P)(\dot v-U\dot w)
+ =\dot e+\gamma\dot Fw+\gamma\dot P(v-Uw)+\gamma F\dot w.
+\]
+Apply the inverse bound and Theorem~\ref{th:bell}. Lift and sum the neighboring derivative differences. Left multiplication by $\nu^\top$ cannot increase their sup norms. The coarse row is $\nu^\top U_0\cdots U_{L-1}$. Taking the supremum of the directional scalar discrepancy gives the gradient norm, and the common initial parameters cancel in the step.
+\end{proof}
+If each action has $e_a=F_a=0$, the mixture residuals vanish identically in $\theta$ and so do their derivatives. Arbitrary untied fine policies need not obey this result.
+
+\page{Sharp constants and finite checks}
+\topic{A hierarchy attaining the sum}
+Let $b$ be even and let $\sigma$ take values $-1,+1$ on equal halves of the alphabet. For a word $i=(i_1,\ldots,i_L)$ put
+\[
+ y_i=\sum_{j=1}^L a_j\sigma(i_j),\qquad a_j\ge0,\quad \sum_j a_j=1.
+\]
+Both actions leave the state fixed. One pays zero, the other pays $y$. With a spatially constant probability $p$ of taking the latter, the value is $p y/(1-\gamma)$. Each restriction erases the last remaining summand because $\sum_s\sigma(s)=0$. At that step $F_a=0$ and $\delta_\ell=a_{L-\ell}$. The root value is zero. Along a word with all positive signs, the value at $p=1$ attains $S=1/(1-\gamma)$. The policy derivative at any interior $p$ equals $y/(1-\gamma)$, and the same word attains $\sum B_\ell=1/(1-\gamma)$ since $\dot P=0$. A point mass on that word realizes the gradient discrepancy. For optimization the fine value is $\max(y,0)/(1-\gamma)$, also attaining $S$. This proves sharpness of these aggregate constants. The example leaves open whether each term in $B_\ell$ is individually sharp.
+
+The factor two for policy loss is also attainable. Replace the two rewards by $y$ and $-y$. Every $\delta_\ell$ is unchanged, both coarsest actions tie at zero and a deterministic coarse optimizer choosing the second action lifts to value $-1/(1-\gamma)$ on the all-positive word. The fine optimum there is $1/(1-\gamma)$, giving loss $2S$.
+
+\topic{A less favorable test}
+We generated two dense kernels by independently normalizing rows of uniform draws on $[0,1)$, then drew rewards uniformly on $[-1,1]$. With $b=4$, $p=0.37$ and $\gamma=0.8$, each row below compares the original 64 sites to the indicated quotient. The column $\delta$ is local. The two bounds accumulate from the original level.
+
+\begin{center}
+\begin{tabular}{rrrrrrr}
+\toprule
+Sites & $\delta$ & Policy gap & Optimal gap & $S$ & Derivative gap & $\sum B_\ell$\\
+\midrule
+16 & 2.122 & 0.985 & 1.572 & 10.611 & 1.865 & 62.949\\
+4  & 1.012 & 0.736 & 2.178 & 15.670 & 1.924 & 73.951\\
+1  & 0.252 & 0.873 & 2.358 & 16.931 & 1.947 & 76.035\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The large upper bounds reflect independent worst-case choices of continuation value and sign. Even the trivial value cap $2V=10$ improves this instance. Dense random kernels have little reason to respect a chosen tree. The certificate is sufficient and can be inconclusive. We solve the policy and derivative linear systems directly. For optimization 200 iterations from zero have error at most $5(0.8)^{200}<3\times10^{-19}$ before floating-point rounding, by contraction.
+
+\topic{Where exponential growth can enter}
+A uniformly bounded discounted reward rules out unbounded value differences at fixed $\gamma$. We now allow an extensive input field. The next threshold concerns its response across scales. The time discount and the scale gain play distinct roles.
+
+\page{A sharp threshold for a discarded contrast}
+At each internal vertex with child fields $x_s$, set $0<\kappa<1$, $g\ge0$ and use the same balanced signs as above. The local interaction is the linear row
+\begin{equation}\label{eq:field}
+ W_g x=g\sum_{s=1}^b(1+\kappa\sigma(s))x_s
+ =q(\bar x+\kappa d),\qquad
+ q=bg,\quad d=b^{-1}\sum_s \sigma(s)x_s.
+\end{equation}
+Here $d$ is the within-block covariance with the link signs. Applied to a uniform lift, $W_gU=q$. Replacing each sibling field by its mean before applying the row deletes $q\kappa d$. Composition on $r$ generations gives the row $W_g^{\otimes r}$ since the coefficient of each descendant is the product along its unique path. This is the interaction part of our RG. On the uniform field the scale map is $x\mapsto qx$, fixing only zero unless $q=1$, when every uniform field is fixed. The normalized row $W_g/q$ for $q>0$ is stochastic. The gain outside it supplies the amplification.
+
+\begin{theorem}[Mean-only information boundary]\label{th:phase}
+Suppose $|x_i|\le\varepsilon$ at the leaves, with $\varepsilon>0$. Observe every bottom sibling mean, then predict the root. The minimax absolute error over these fields equals
+\[
+ E_L=\varepsilon\kappa q^L .
+\]
+Mean replacement followed by exact propagation achieves it. Consequently $g_c=1/b$ is the exact boundary for this error. For $g>g_c$ it grows exponentially in $L$ and as $N^{\log_b q}$ in population. For $0<g<g_c$ it decays geometrically, and at $g=0$ it vanishes.
+\end{theorem}
+\begin{proof}
+At the first step $|d|\le b^{-1}\sum |x_s|\le\varepsilon$. Each further row has nonnegative entries of sum $q$, so multiplies a sup norm by at most $q$. This proves the upper bound after $L-1$ further steps. Take $x_i^\pm=\pm\varepsilon\sigma(i_L)$. All recorded means are zero in both cases. The first outputs are identically $\pm q\kappa\varepsilon$ and each uniform output is subsequently multiplied by $q$. For any common prediction $a$, the triangle inequality gives $|a-E_L|+|a+E_L|\ge2E_L$. This also holds in expectation for a randomized predictor. The scale ratio for positive $q$ is $E_{L+1}/E_L=q$, proving all claims.
+\end{proof}
+
+Keeping the extra statistic $d$ recovers the first outputs exactly. Thus the obstruction depends on the observation map. The coherent input pair is adversarial. For independent centered leaves of variance $s^2$, the root variance is $s^2[bg^2(1+\kappa^2)]^L$ since variances add with squared product weights. Its threshold differs from the worst-case threshold.
+
+\page{A block-size rule with a matching lower bound}
+Replace the bottom $r$ layers by one block of $M=b^r$ leaves, retaining only its mean. Let $w_i=\prod_{j=1}^r(1+\kappa\sigma(i_j))$ be the normalized path factors within such a block. Their mean is one by factorization. Its true outgoing field is $q^r M^{-1}\sum_i w_i x_i$. Define
+\[
+ \chi_r=\min_{a\in\R}\frac1M\sum_i|w_i-a|,\qquad
+ \chi_r^{\rm mean}=\frac1M\sum_i|w_i-1|.
+\]
+\begin{theorem}[Exact susceptibility]\label{th:median}
+From these disjoint means, the minimax absolute root error on the same box is $\varepsilon q^L\chi_r$. An optimal estimate sends $q^r a\bar x$ from each block with $a$ a median of its weights and applies the true upper rows. Plain mean replacement has worst-case error $\varepsilon q^L\chi_r^{\rm mean}$.
+\end{theorem}
+\begin{proof}
+For any $a$ the block error is $q^r M^{-1}\sum_i(w_i-a)x_i$ and its magnitude is bounded above by $\varepsilon q^r M^{-1}\sum_i|w_i-a|$. The remaining rows give a factor $q^{L-r}$. Equality for this predictor follows by setting $x_i=\varepsilon\,{\rm sign}(w_i-a)$ in every block. To minimize the sum, sort $w$ and pair the smallest with the largest, then the next smallest with the next largest, and so forth. Each pair contributes at least its separation, with equality whenever $a$ is between them. All intervals contain the central median interval since $M$ is even. Now assign $+\varepsilon$ to the largest half and $-\varepsilon$ to the rest, breaking ties arbitrarily. Every block mean vanishes and the weighted sum equals $\varepsilon$ times the sum of pair separations. Negating the field preserves the observations. The two-point argument of Theorem~\ref{th:phase} gives the matching lower bound.
+\end{proof}
+
+\topic{Decision example}
+For $b=4,L=4,\kappa=\varepsilon=1/2$, compare equal-length groupings $r\mid L$ at the first compression. Above it retain the true rows, grouping them by exact products if desired.
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+$M$ & Median used & $\chi_r$ & $\chi_r^{\rm mean}$\\
+\midrule
+4 & 1 & 0.5 & 0.5\\
+16 & 0.75 & 0.5 & 0.625\\
+256 & 0.5625 & 0.6875 & 0.8515625\\
+\bottomrule
+\end{tabular}
+\end{center}
+For a root tolerance of $0.30$, choose the largest feasible $M$ to minimize the number of retained means. At $q=0.5,1,1.5$ the choices are respectively $256,16,1$, where $1$ means no compression. At $q=1$ plain averaging permits only $4$. Changing $M$ groups existing links and does not change their physical coupling.
+
+\page{A control problem that feels the missing field}
+Each leaf picks a real action $\theta_i$. Let $X_{ij}=\sigma(i_j)$, $j=1,\ldots,L$ and write $\Delta$ for the true root signal. The exogenous vector is $y=X\mu+\Delta\one$ with unknown scale effects $\mu\in\R^L$. Balanced letters imply $\one^\top X=0$ and $X^\top X=NI_L$ since distinct letters range independently under uniform enumeration. The team minimizes
+\begin{equation}\label{eq:loss}
+ F_y(\theta)=\frac{1}{2N}\sum_i\theta_i^2+
+             \frac{\rho}{2}\bar\theta^2-\frac{1}{N}\sum_i y_i\theta_i,
+ \qquad \rho>0,\qquad \bar\theta=N^{-1}\sum_i\theta_i .
+\end{equation}
+Every agent experiences the common price $\rho\bar\theta$. This is a deterministic one-stage policy with a stochastic gradient oracle. The root is calculated by the environment. A policy has no initial access to its value.
+
+\topic{Exact action RG}
+Write $A_n=I+\rho J_n$, $c=(1+\rho)^{-1}$. The scaled policy gradient for ascent on $-F$ is $G_n=y-A_n\theta$. Since $CA_n=A_{n/b}C$, the restricted update $C(\theta+\eta G_n)$ equals the coarse update on $C\theta$ with field $Cy$. Conversely $G_n(Uz)-UG_{n/b}(z)=(I-H)y$. Here $\mathcal R_b$ keeps $\rho$ fixed and erases the last column of $X$, carrying its coefficient as a detail for reconstruction. Indeed $CX$ averages that sign to zero and preserves earlier signs. Furthermore $F_y(Uz)=F_{Cy}(z)$ since every coarse term repeats $b$ times.
+
+\topic{Solving the team}
+The matrix $A_N$ is positive definite since $h^\top A_Nh=\|h\|_2^2+\rho N\bar h^2$. From $J_N^2=J_N$ its inverse is $I-(1-c)J_N$. Setting the gradient to zero gives $\theta^*=X\mu+c\Delta\one$. Expanding the quadratic around that solution cancels the linear term, so our risk variable is
+\begin{equation}\label{eq:risk}
+ D_y(\theta)=2(F_y(\theta)-F_y(\theta^*))
+ =N^{-1}\|\theta-\theta^*\|_2^2+\rho(\bar\theta-\bar\theta^*)^2 .
+\end{equation}
+A fitted policy $X\hat\mu+c\hat\Delta\one$ thus has $D_y=\|\hat\mu-\mu\|_2^2+c(\hat\Delta-\Delta)^2$ by orthogonality. Even perfect scale estimates incur $cE_L^2$ on the coherent pair if the intercept is clamped to zero. More generally, if only block means inform the intercept, Theorem~\ref{th:median} gives worst-case optimal cost $c(\varepsilon q^L\chi_r)^2$ with known $\mu$. Squaring the two opposite errors and averaging proves the randomized lower bound as well. The gradient observations below allow a learner to recover the missing intercept.
+
+\page{Learning the scale coefficients from zero}
+A query at leaf $i$ returns $G_N(\theta)_i+\xi$, with independent Gaussian noise of mean zero and variance $\tau^2>0$. Both methods start at $\theta=0$ and take one batch there, so every reading has the form $Y=y_i+\xi$. A later query at a known action profile can be reduced to this form by adding $(A_N\theta)_i$. We count individual scalar readings. A simulator giving all $N$ readings in one episode would induce a different budget.
+
+\topic{Flat update}
+Average $t$ readings per agent, giving $\hat y$. Use the preconditioned gradient step $A_N^{-1}\hat y$. It takes $n_f=Nt$ queries. The global correction requires a reduction for $\overline{\hat y}$. This learner allows arbitrary fields.
+
+\topic{Shared update}
+Let $m=2^{\lceil\log_2(L+1)\rceil}$. Starting with $H_1=(1)$ recursively form
+\[
+ H_{2a}=\begin{pmatrix}H_a&H_a\\H_a&-H_a\end{pmatrix}.
+\]
+Multiplying this block matrix by its transpose shows that the diagonal blocks double and the off-diagonal blocks cancel, hence $H_m^\top H_m=mI$. Its first column is all ones. Use columns $2$ through $L+1$ as prescribed signs for the successive letters. Each row specifies an available leaf because both signs occur at each position. Pick a fixed representative for each sign. Let $Z$ contain the first $L+1$ columns.
+
+Average $k$ readings at each selected address to obtain $u$. The estimated coefficient vector is $Z^\top u/m$ in order $(\hat\Delta,\hat\mu)$. This is a gradient step of length one from zero for $\|Z\beta-u\|_2^2/(2m)$ with identity Hessian. Compute the coefficients by bottom-up sums and differences of paired subarrays, as dictated by the displayed recursion. The transform acts on probe rows. The physical tree enters through the columns and the following top-down policy.
+
+Start the root action at $c\hat\Delta$. On edge $s$ at depth $j$ add $\sigma(s)\hat\mu_j$ to the parent action. Induction over path length gives $X\hat\mu+c\hat\Delta\one$ at the leaves. Equivalently this reverses the sequence of detail eliminations in Section~7. The naive fit sets the initial root action to zero. Both fits use the same $n_s=mk$ readings. Clamping explicitly discards information available in those readings, as a controlled test of the representation.
+
+\topic{Direct bottom-up implementation}
+There is also a physical-tree reduction for exactly the same estimator. Put the probe averages at their selected leaves and zero elsewhere. For each occupied vertex $v$, sum its occupied children's totals to obtain $S_v$. Induction from the leaves gives the sum of all readings below $v$, counting one average per probe. At depth $j$, compute
+\[
+ \hat\mu_j=m^{-1}\sum_{|v|=j}\sigma(v_j)S_v,\qquad
+ \hat\Delta=S_{\rm root}/m .
+\]
+Each probe appears once in the level sum with precisely its column sign. This proves equality to the transform for every realization of the noise. The experiments check both implementations before deployment.
+
+\topic{Structural information}
+The tree, its sign pattern, the price coefficient and the shared linear form are known. Neither learner is given $\mu$, $\Delta$ or a prior policy. The representatives are valid because all words with the same signs have identical expected readings. Without that assumption even many repeated samples there can miss entire subpopulations.
+
+\page{Exact risks and adaptive lower bounds}
+\begin{theorem}[Risk at a design budget]\label{th:risk}
+For $D_y$ in \eqref{eq:risk}, the expected risks of the three zero-start fits are
+\[
+ R_f=\frac{(N-1+c)\tau^2}{n_f},\quad
+ R_s=\frac{(L+c)\tau^2}{n_s},\quad
+ R_0=\frac{L\tau^2}{n_s}+c\Delta^2 .
+\]
+The flat and corrected shared risks are minimax at their design budgets for unrestricted $y\in\R^N$ and unrestricted $(\Delta,\mu)\in\R^{L+1}$ respectively, including adaptive randomized queries. In the shared class restricted to $|\Delta|\le E$, the minimax risk among policies constrained to zero mean is $L\tau^2/n_s+cE^2$.
+\end{theorem}
+\begin{proof}
+The covariance of $\hat y-y$ is $\tau^2 I/t$. Inserting the flat step into \eqref{eq:risk} gives $N^{-1}(\hat y-y)^\top A_N^{-1}(\hat y-y)$. Its expectation is $\tau^2\operatorname{tr}(A_N^{-1})/(Nt)$, with eigenvalue $c$ on constants and $1$ on their orthogonal complement. The shared estimate is unbiased since $Z^\top Z=mI$. Its noise covariance is $\tau^2 Z^\top Z/(km^2)=\tau^2 I/n_s$. The coefficient identity in Section~7 yields both shared formulas.
+
+For a lower bound put independent centered Gaussian priors of variance $h^2$ on the unknown coordinates. Condition on the algorithm's random seed. For any realized sequence of rows $z_j^\top$, the likelihood is the product of Gaussian observation densities since each next row depends only on earlier data. Completing the square leaves posterior precision
+\[
+ M=h^{-2}I+\tau^{-2}\sum_{j=1}^n z_jz_j^\top .
+\]
+Indeed the exponent's quadratic term is $-\beta^\top M\beta/2$ and the linear term only shifts the mean. Under positive quadratic loss the posterior mean minimizes conditional risk, by expanding about that mean. Components of a policy outside the shared span add nonnegative squared norm since that span and its orthogonal complement are invariant under $A_N$.
+
+Each shared row has squared entries one. By Cauchy--Schwarz on $M^{1/2}e_i,M^{-1/2}e_i$, $(M^{-1})_{ii}\ge1/M_{ii}=1/(h^{-2}+n/\tau^2)$. Weight by $(c,1,\ldots,1)$ and sum. For flat queries $M$ is diagonal with entries $h^{-2}+n_i/\tau^2$, where $\sum n_i=n$. Every diagonal of $A_N^{-1}/N$ equals $(N-1+c)/N^2$. Convexity of the reciprocal bounds the sum of reciprocal precisions below by $N/(h^{-2}+n/(N\tau^2))$. Worst risk dominates each prior average. Sending $h$ to infinity gives the two bounds. For a zero-mean policy fix and reveal $\Delta=E$. The constant direction costs $cE^2$ regardless of the data. Repeat the shared argument on the $L$ remaining columns and use the naive upper bound.
+\end{proof}
+
+\page{Training work, depth and the subcritical regime}
+\begin{theorem}[Resources for a fixed risk]\label{th:resources}
+For target expected $D_y$ at most $T>0$, the least positive repeat counts within the balanced flat and corrected designs are
+\[
+ t=\left\lceil\frac{\tau^2(N-1+c)}{NT}\right\rceil,\qquad
+ k=\left\lceil\frac{\tau^2(L+c)}{mT}\right\rceil .
+\]
+At fixed $T,\rho,\tau,b$, the corrected fit uses $\Theta(L)$ readings and $O(L\log(L+1))$ scalar arithmetic before deployment. Parallel arithmetic depth including deployment is $O(L)$. For the coherent pair, the zero-mean design also achieves $O(L)$ readings at every fixed $q<1$ for sufficiently large $L$. For $q>1$ it eventually fails at every budget.
+\end{theorem}
+\begin{proof}
+Solve the inequalities of Theorem~\ref{th:risk} and round up. For zero mean the repeat count is $\lceil\tau^2 L/[m(T-cE_L^2)]\rceil$ if $T>cE_L^2$ and no finite count otherwise. At $q<1$, $cE_L^2$ eventually lies below $T/2$. At $q>1$ it eventually exceeds $T$. Since $L+1\le m<2(L+1)$, the feasible repeat counts are bounded in the asserted asymptotic regimes.
+
+Count each scalar addition, subtraction or multiplication by a precomputed factor as one operation. Use binary parallel reductions with concurrent reads, available probe addresses and simultaneous scalar queries. Flat averaging uses $N(t-1)$ additions and $N$ scalings. A further $N-1$ additions, one scaling by $(1-c)/N$ and $N$ subtractions give $N(t+2)$ operations. A schedule has depth $\lceil\log_2 t\rceil+1+\lceil\log_2 N\rceil+2$ after sampling.
+
+For the corrected fit, sum repeated readings, perform $\log_2 m$ stages of $m/2$ sum-difference pairs and scale the retained outputs by $c/(km)$ or $1/(km)$. This costs
+\[
+ m(k-1)+m\log_2 m+L+1
+\]
+operations. Deployment adds one signed increment on each of $\sum_{j=1}^L b^j=b(N-1)/(b-1)$ edges. The schedule has depth $\lceil\log_2 k\rceil+\log_2 m+1+L$. This proves the stated orders.
+\end{proof}
+
+For the alternative tree reduction, let $a_j$ count occupied prefixes at depth $j$. The probes are distinct since columns indexed by powers of two in zero-based order read the row bits as signs by the recursion, and all those indices are at most $L$. Thus $a_L=m$, $a_0=1$. Subtree sums use $\sum_j(a_j-a_{j-1})=m-1$ additions over $1\le j\le L$. Signed level reductions use $\sum_j(a_j-1)$ more, absorbing a leading sign into the output scale. The total before deployment is $m(k-1)+m-1+\sum_j(a_j-1)+L+1$. With parallel level reductions after the upward pass its total depth is at most $\lceil\log_2 k\rceil+L\lceil\log_2 b\rceil+\lceil\log_2 m\rceil+1+L$.
+
+Both primary schedules have logarithmic depth. On a tree restricted to one edge per synchronous round, a changed root action cannot reach a leaf in fewer than $L$ rounds since information travels at most one edge per round. The arithmetic schedules assume shared reads. Address construction by direct sign enumeration takes $O(mL)$ digit operations once. Environment setup, communication latency and writing $N$ outputs are separate costs. There is no sublinear full-output algorithm in this accounting. A learner called flat but given the shared structure can use exactly the shared design.
+
+\page{Experiment I. Propagation and accounting}
+We set $b=4$, $\kappa=\varepsilon=1/2$, $\rho=1$, $\tau=1/2$ and $T=1/16$. For $L=2,3,4$ take the first $L$ entries of $(0.70,-0.45,0.30,-0.20)$ as $\mu$. At each leaf use $x_i=\varepsilon\sigma(i_L)$. We explicitly reduce the field through every node and repeat for its negative and for the field reconstructed from sibling means. The latter gives zero. The positive case yields the following measured absolute errors.
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+$g$ & $q$ & $N=16$ & $N=64$ & $N=256$\\
+\midrule
+0.125 & 0.5 & 0.062500 & 0.031250 & 0.015625\\
+0.250 & 1.0 & 0.250000 & 0.250000 & 0.250000\\
+0.375 & 1.5 & 0.562500 & 0.843750 & 1.265625\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}
+\includegraphics[width=.94\linewidth]{../figures/transition.pdf}
+\end{center}
+{\small\textbf{Figure 1.} Analytic continuation of the coherent response. Left, a discarded detail becomes a uniform field. Right, division by $\varepsilon\kappa$ gives $q^L$ at every depth. The crossing is fixed by the equality $bg=1$. Only depths two through four are simulated as complete populations.\par}
+
+\topic{Accounting at the same target}
+Columns show scalar queries, pre-deployment arithmetic and scheduled arithmetic depth including deployment, in flat/shared order. We use the corrected design budget for both shared fits.
+\begin{center}
+\begin{tabular}{rrrrrr}
+\toprule
+$N$ & $(m,k)$ & Queries & Operations & Depth & Shared edge adds\\
+\midrule
+16 & $(4,3)$ & 64 / 12 & 96 / 19 & 9 / 7 & 20\\
+64 & $(4,4)$ & 256 / 16 & 384 / 24 & 11 / 8 & 84\\
+256 & $(8,3)$ & 1024 / 24 & 1536 / 45 & 13 / 10 & 340\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last case saves 1,000 scalar observations and 1,491 fitting operations. Including the shared edge additions changes its total to 385. These are schedule counts. The numerical implementation uses vectorized arrays to check outputs and does not measure elapsed time.
+
+\page{Experiment II. Zero-start policy risk}
+For every $(N,q)$ we drew 4,096 independent training batches per design. The corrected and naive policies reuse each shared batch. All risks are evaluated exactly on the full population after the noisy fit, with no additional evaluation noise. The table lists empirical mean followed by theoretical expectation for twice excess cost.
+\begin{center}
+\small
+\begin{tabular}{rrccc}
+\toprule
+$q$ & $N$ & Flat & Corrected & Naive\\
+\midrule
+0.5 & 16  & .06091 / .06055 & .05290 / .05208 & .04456 / .04362\\
+    & 64  & .06175 / .06201 & .05495 / .05469 & .04754 / .04736\\
+    & 256 & .06242 / .06238 & .04665 / .04688 & .04165 / .04179\\
+\midrule
+1.0 & 16  & .06020 / .06055 & .05263 / .05208 & .07381 / .07292\\
+    & 64  & .06207 / .06201 & .05439 / .05469 & .07771 / .07812\\
+    & 256 & .06235 / .06238 & .04663 / .04688 & .07274 / .07292\\
+\midrule
+1.5 & 16  & .05993 / .06055 & .05202 / .05208 & .19963 / .19987\\
+    & 64  & .06183 / .06201 & .05453 / .05469 & .40241 / .40283\\
+    & 256 & .06224 / .06238 & .04790 / .04688 & .84347 / .84257\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}
+\includegraphics[width=.96\linewidth]{../figures/training.pdf}
+\end{center}
+{\small\textbf{Figure 2.} Lines give expectations and symbols show sample means with two standard errors, sometimes smaller than the symbols. The dashed line marks $T$. A logarithmic vertical axis separates the supercritical bias from the sampling floor.\par}
+
+\topic{Sampling check}
+For the flat, corrected and naive designs respectively, the variance of the empirical mean is $2(\tau^2/n)^2 a/4096$, with $n$ the corresponding budget and $a=N-1+c^2,L+c^2,L$. Indeed rotating independent Gaussian noise into the orthonormal mode basis leaves independent Gaussian coordinates. A standard normal square has variance two since integration by parts gives fourth moment three and second moment one. Squaring the mode weights gives $a$. The clamped bias is deterministic.
+
+At $q=0.5$, dropping the intercept helps because $\Delta^2<\tau^2/n_s$. At $q=1$ the bias alone costs $1/32$, so more samples could still rescue the fit. At $q=1.5$ even the smallest population has bias cost above target. The corrected design meets the target in all nine cases.
+
+\page{How to decide what to retain}
+\topic{1. Define the observation}
+List the proposed blocks, retained statistics, norm and tolerance before fitting. For the positive linear tree, apply a unit input to one child at a time with all others zero. The resulting responses are the row coefficients. Their sum gives $q$ and, for $q>0$, the signed sum divided by $q$ gives $\kappa$ in \eqref{eq:field}. Check every distinct type of node. Under the stated symmetry a single row suffices. A unit uniform input and the balanced sign input then give $q$ and $q\kappa$ directly. A zero row requires no normalization.
+
+\topic{2. Price the lost information}
+For known $|x|\le\varepsilon$ and a root error budget $a$, accept a first block of size $b^r$ exactly when $\varepsilon q^L\chi_r\le a$ for optimal mean-based prediction, or use $\chi_r^{\rm mean}$ for plain replacement. Choose the largest passing candidate when retained block count is the objective. For a squared cost budget $T$ reserve $c a^2$ for the constant mode and use the remaining $T-ca^2>0$ to estimate the $L$ effects. If no compression passes, retain signed covariance or learn the common mode from gradient readings. In the Markov setting test $\delta_\ell$ directly and use $2S$ for a sufficient policy certificate. A failed upper bound alone does not prove impossibility.
+
+\topic{3. Check the shared representation}
+Compare readings on held-out addresses with the predictions of the fitted scale effects. There is a precise reason to check outside the probe design. Suppose $y=X\mu+\Delta\one+h$ with $h$ orthogonal to $\one$ and all columns of $X$. Write $h_P$ for its values on the $m$ probes. The corrected risk becomes
+\[
+ R_s+\frac{\|h\|_2^2}{N}+
+ \left\|\operatorname{diag}(\sqrt c,1,\ldots,1)\,Z^\top h_P/m\right\|_2^2 .
+\]
+Indeed $A_N^{-1}h=h$, the residual direction is orthogonal to all fitted directions, and the coefficient bias is $Z^\top h_P/m$. The noise has mean zero, so expansion gives the formula. A residual missed by every probe can still impose a large cost. For $N>m+L+1$ there is a nonzero such residual by counting homogeneous linear constraints, and it can be arbitrarily scaled.
+
+\topic{Limits of the test}
+No finite noisy pilot certifies unobserved states without a model or uncertainty bounds. Nonlinear saturation can bound the root and sign cancellations can damp it. Repeatedly approximating upper blocks introduces new errors. If level $j$ adds at most $d_j$ after a map of Lipschitz constant $q_j$, induction from $e_0=0$ in $e_j\le q_j e_{j-1}+d_j$ gives $e_L\le\sum_{j=1}^L d_j\prod_{h=j+1}^L q_h$. The one-cut median theorem does not assert equality for this different protocol.
+
+\page{Relation to learning methods and reproducibility}
+Homomorphic policy gradients \cite{hpg} connect MDP structure to policy optimization. Our derivative calculation treats a common parameter and explicitly propagates nonzero residuals. Feudal multi-agent control \cite{ahilan} learns coordination across levels. Here levels have fixed roles and no learned manager. Selective parameter sharing \cite{sharing} is particularly relevant because the savings come from repeated coefficients. Mean-field MARL \cite{yang} and graphon games \cite{cui} model collective interactions using population summaries or limits. Our finite adversarial contrast probes precisely which directions a given summary loses. The paired sums in the experimental design are classical factorial contrasts \cite{yates}.
+
+The accompanying program uses seed 24681357 for the kernel tests and the next integer for training. It verifies the algebraic identities, performs the finite checks, regenerates both figures and writes results and file hashes. Numerical replay supports the examples. The proofs establish the dependence on depth beyond the three tested sizes.
+
+\begingroup
+\small
+\begin{thebibliography}{99}
+\setlength{\itemsep}{2pt}
+\setlength{\parskip}{0pt}
+\bibitem{wilson} K. G. Wilson and J. Kogut. \href{https://doi.org/10.1016/0370-1573(74)90023-4}{The renormalization group and the $\epsilon$ expansion}. Physics Reports 12, 1974.
+\bibitem{givan} R. Givan, T. Dean and M. Greig. \href{https://doi.org/10.1016/S0004-3702(02)00376-4}{Equivalence notions and model minimization in Markov decision processes}. Artificial Intelligence 147, 2003.
+\bibitem{abel} D. Abel, D. Hershkowitz and M. Littman. \href{https://proceedings.mlr.press/v48/abel16.html}{Near optimal behavior via approximate state abstraction}. ICML, 2016.
+\bibitem{bert} D. P. Bertsekas and D. A. Casta\~n\'on. \href{https://web.mit.edu/dimitrib/www/Bertsekas_Castanon_Aggregation_IEEE_1989.pdf}{Adaptive aggregation methods for infinite horizon dynamic programming}. IEEE Transactions on Automatic Control 34, 1989.
+\bibitem{chow} C.-S. Chow and J. N. Tsitsiklis. \href{https://people.eecs.berkeley.edu/~pabbeel/cs287-fa15/optreadings/ChowTsitsiklis-1991.pdf}{An optimal one-way multigrid algorithm for discrete-time stochastic control}. IEEE Transactions on Automatic Control 36, 1991.
+\bibitem{bolten} M. Bolten, A. Brandt, J. Brannick, A. Frommer, K. Kahl and I. Livshits. \href{https://doi.org/10.1137/100791816}{A bootstrap algebraic multilevel method for Markov chains}. SIAM Journal on Scientific Computing 33, 2011.
+\bibitem{hpg} S. Rezaei-Shoshtari, R. Zhao, P. Panangaden, D. Meger and D. Precup. \href{https://proceedings.neurips.cc/paper_files/paper/2022/hash/7f44f98e5e70dea605d0c5baca231c58-Abstract.html}{Continuous MDP homomorphisms and homomorphic policy gradient}. NeurIPS, 2022.
+\bibitem{ahilan} S. Ahilan and P. Dayan. \href{https://arxiv.org/abs/1901.08492}{Feudal multi-agent hierarchies for cooperative reinforcement learning}. arXiv 1901.08492, 2019.
+\bibitem{sharing} F. Christianos, G. Papoudakis, A. Rahman and S. V. Albrecht. \href{https://proceedings.mlr.press/v139/christianos21a.html}{Scaling multi-agent reinforcement learning with selective parameter sharing}. ICML, 2021.
+\bibitem{yang} Y. Yang et al. \href{https://proceedings.mlr.press/v80/yang18d.html}{Mean field multi-agent reinforcement learning}. ICML, 2018.
+\bibitem{cui} K. Cui and H. Koeppl. \href{https://arxiv.org/abs/2112.01280}{Learning graphon mean field games and approximate Nash equilibria}. ICLR, 2022.
+\bibitem{yates} NIST/SEMATECH. \href{https://www.itl.nist.gov/div898/handbook/eda/section3/eda35i.htm}{Yates algorithm}. e-Handbook of Statistical Methods, Section 1.3.5.18.
+\end{thebibliography}
+\endgroup
+\end{document}

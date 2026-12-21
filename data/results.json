@@ -1,0 +1,371 @@
+{
+  "auxiliary": true,
+  "b": 4,
+  "bellman": {
+    "levels": [
+      {
+        "bound": 10.61073136364729,
+        "delta": 2.1221462727294576,
+        "derivative_bound": 62.94921309060274,
+        "derivative_gap": 1.8652158272153683,
+        "derivative_step_defect": 3.9975903306476273,
+        "lifted_policy_loss": 2.3909950143559637,
+        "n": 64,
+        "optimal_gap": 1.5722457851686824,
+        "reverse": 0.7790635679530209,
+        "value_gap": 0.9854666973893822
+      },
+      {
+        "bound": 15.670008745155782,
+        "delta": 1.0118554763016983,
+        "derivative_bound": 73.95129165271209,
+        "derivative_gap": 1.9236696495093657,
+        "derivative_step_defect": 1.3367102424632766,
+        "lifted_policy_loss": 2.9237323276949345,
+        "n": 16,
+        "optimal_gap": 2.1780743377364633,
+        "reverse": 0.1981126147653633,
+        "value_gap": 0.7363137660707457
+      },
+      {
+        "bound": 16.93126447217614,
+        "delta": 0.2522511454040712,
+        "derivative_bound": 76.03473936841502,
+        "derivative_gap": 1.9465941350998746,
+        "derivative_step_defect": 0.35693352252839855,
+        "lifted_policy_loss": 3.2768579116587695,
+        "n": 4,
+        "optimal_gap": 2.3575530073061457,
+        "reverse": 0.03110263800940139,
+        "value_gap": 0.8728146991612089
+      }
+    ],
+    "max_gap": 0.5,
+    "sharp_derivative": 5.000000000000001,
+    "sharp_policy_loss": 10.000000000000002,
+    "sharp_value": 5.000000000000001
+  },
+  "epsilon": 0.5,
+  "grouping": [
+    {
+      "b": 4,
+      "median": 1.0,
+      "naive": 0.5,
+      "susceptibility": 0.5
+    },
+    {
+      "b": 16,
+      "median": 0.75,
+      "naive": 0.625,
+      "susceptibility": 0.5
+    },
+    {
+      "b": 256,
+      "median": 0.5625,
+      "naive": 0.8515625,
+      "susceptibility": 0.6875
+    }
+  ],
+  "kappa": 0.5,
+  "replications": 4096,
+  "rho": 1.0,
+  "seed": 24681357,
+  "sigma": 0.5,
+  "symbolic": {
+    "critical_g": "1/b",
+    "fixed_fields": "0 if bg != 1; all real if bg = 1",
+    "reduced_field": "b*g*(e*k + x)",
+    "symbolic_identities": true
+  },
+  "target": 0.0625,
+  "training": [
+    {
+      "L": 2,
+      "N": 16,
+      "corrected": {
+        "empirical": 0.05290418655047979,
+        "exact": 0.052083333333333336,
+        "se": 0.0006905339660024879
+      },
+      "delta": 0.0625,
+      "deployment_adds": 20,
+      "flat": {
+        "empirical": 0.0609092888014569,
+        "exact": 0.060546875,
+        "se": 0.0003370776677608417
+      },
+      "flat_depth": 9,
+      "flat_queries": 64,
+      "flat_work": 96,
+      "g": 0.125,
+      "m": 4,
+      "naive": {
+        "empirical": 0.044564763059479276,
+        "exact": 0.043619791666666664,
+        "se": 0.0006510416666666666
+      },
+      "q": 0.5,
+      "repeats": 3,
+      "shared_depth": 7,
+      "shared_queries": 12,
+      "shared_work": 19,
+      "tree_work": 18
+    },
+    {
+      "L": 2,
+      "N": 16,
+      "corrected": {
+        "empirical": 0.05263317420380666,
+        "exact": 0.052083333333333336,
+        "se": 0.0006905339660024879
+      },
+      "delta": 0.25,
+      "deployment_adds": 20,
+      "flat": {
+        "empirical": 0.06019762460740023,
+        "exact": 0.060546875,
+        "se": 0.0003370776677608417
+      },
+      "flat_depth": 9,
+      "flat_queries": 64,
+      "flat_work": 96,
+      "g": 0.25,
+      "m": 4,
+      "naive": {
+        "empirical": 0.07381323548575011,
+        "exact": 0.07291666666666666,
+        "se": 0.0006510416666666666
+      },
+      "q": 1.0,
+      "repeats": 3,
+      "shared_depth": 7,
+      "shared_queries": 12,
+      "shared_work": 19,
+      "tree_work": 18
+    },
+    {
+      "L": 2,
+      "N": 16,
+      "corrected": {
+        "empirical": 0.052021037990252754,
+        "exact": 0.052083333333333336,
+        "se": 0.0006905339660024879
+      },
+      "delta": 0.5625,
+      "deployment_adds": 20,
+      "flat": {
+        "empirical": 0.05993117100754648,
+        "exact": 0.060546875,
+        "se": 0.0003370776677608417
+      },
+      "flat_depth": 9,
+      "flat_queries": 64,
+      "flat_work": 96,
+      "g": 0.375,
+      "m": 4,
+      "naive": {
+        "empirical": 0.19963400459858752,
+        "exact": 0.19986979166666666,
+        "se": 0.0006510416666666666
+      },
+      "q": 1.5,
+      "repeats": 3,
+      "shared_depth": 7,
+      "shared_queries": 12,
+      "shared_work": 19,
+      "tree_work": 18
+    },
+    {
+      "L": 3,
+      "N": 64,
+      "corrected": {
+        "empirical": 0.054952251831175115,
+        "exact": 0.0546875,
+        "se": 0.0006224389054678692
+      },
+      "delta": 0.03125,
+      "deployment_adds": 84,
+      "flat": {
+        "empirical": 0.061750208541052704,
+        "exact": 0.06201171875,
+        "se": 0.00017161898619387806
+      },
+      "flat_depth": 11,
+      "flat_queries": 256,
+      "flat_work": 384,
+      "g": 0.125,
+      "m": 4,
+      "naive": {
+        "empirical": 0.0475390632163642,
+        "exact": 0.04736328125,
+        "se": 0.0005980199567341743
+      },
+      "q": 0.5,
+      "repeats": 4,
+      "shared_depth": 8,
+      "shared_queries": 16,
+      "shared_work": 24,
+      "tree_work": 26
+    },
+    {
+      "L": 3,
+      "N": 64,
+      "corrected": {
+        "empirical": 0.05438762612179262,
+        "exact": 0.0546875,
+        "se": 0.0006224389054678692
+      },
+      "delta": 0.25,
+      "deployment_adds": 84,
+      "flat": {
+        "empirical": 0.06206712508464446,
+        "exact": 0.06201171875,
+        "se": 0.00017161898619387806
+      },
+      "flat_depth": 11,
+      "flat_queries": 256,
+      "flat_work": 384,
+      "g": 0.25,
+      "m": 4,
+      "naive": {
+        "empirical": 0.07771495722923913,
+        "exact": 0.078125,
+        "se": 0.0005980199567341743
+      },
+      "q": 1.0,
+      "repeats": 4,
+      "shared_depth": 8,
+      "shared_queries": 16,
+      "shared_work": 24,
+      "tree_work": 26
+    },
+    {
+      "L": 3,
+      "N": 64,
+      "corrected": {
+        "empirical": 0.0545290908033851,
+        "exact": 0.0546875,
+        "se": 0.0006224389054678692
+      },
+      "delta": 0.84375,
+      "deployment_adds": 84,
+      "flat": {
+        "empirical": 0.061828129708986615,
+        "exact": 0.06201171875,
+        "se": 0.00017161898619387806
+      },
+      "flat_depth": 11,
+      "flat_queries": 256,
+      "flat_work": 384,
+      "g": 0.375,
+      "m": 4,
+      "naive": {
+        "empirical": 0.4024056547372587,
+        "exact": 0.40283203125,
+        "se": 0.0005980199567341743
+      },
+      "q": 1.5,
+      "repeats": 4,
+      "shared_depth": 8,
+      "shared_queries": 16,
+      "shared_work": 24,
+      "tree_work": 26
+    },
+    {
+      "L": 4,
+      "N": 256,
+      "corrected": {
+        "empirical": 0.04665366926290458,
+        "exact": 0.046875,
+        "se": 0.0004745240799841553
+      },
+      "delta": 0.015625,
+      "deployment_adds": 340,
+      "flat": {
+        "empirical": 0.06241812207661175,
+        "exact": 0.0623779296875,
+        "se": 8.619021246105197e-05
+      },
+      "flat_depth": 13,
+      "flat_queries": 1024,
+      "flat_work": 1536,
+      "g": 0.125,
+      "m": 8,
+      "naive": {
+        "empirical": 0.04164550359906413,
+        "exact": 0.041788736979166664,
+        "se": 0.0004603559773349919
+      },
+      "q": 0.5,
+      "repeats": 3,
+      "shared_depth": 10,
+      "shared_queries": 24,
+      "shared_work": 45,
+      "tree_work": 42
+    },
+    {
+      "L": 4,
+      "N": 256,
+      "corrected": {
+        "empirical": 0.04662704353193928,
+        "exact": 0.046875,
+        "se": 0.0004745240799841553
+      },
+      "delta": 0.25,
+      "deployment_adds": 340,
+      "flat": {
+        "empirical": 0.062350304530054745,
+        "exact": 0.0623779296875,
+        "se": 8.619021246105197e-05
+      },
+      "flat_depth": 13,
+      "flat_queries": 1024,
+      "flat_work": 1536,
+      "g": 0.25,
+      "m": 8,
+      "naive": {
+        "empirical": 0.07273972470780553,
+        "exact": 0.07291666666666666,
+        "se": 0.0004603559773349919
+      },
+      "q": 1.0,
+      "repeats": 3,
+      "shared_depth": 10,
+      "shared_queries": 24,
+      "shared_work": 45,
+      "tree_work": 42
+    },
+    {
+      "L": 4,
+      "N": 256,
+      "corrected": {
+        "empirical": 0.04790307842108821,
+        "exact": 0.046875,
+        "se": 0.0004745240799841553
+      },
+      "delta": 1.265625,
+      "deployment_adds": 340,
+      "flat": {
+        "empirical": 0.06224424719778581,
+        "exact": 0.0623779296875,
+        "se": 8.619021246105197e-05
+      },
+      "flat_depth": 13,
+      "flat_queries": 1024,
+      "flat_work": 1536,
+      "g": 0.375,
+      "m": 8,
+      "naive": {
+        "empirical": 0.843474397713806,
+        "exact": 0.8425699869791666,
+        "se": 0.0004603559773349919
+      },
+      "q": 1.5,
+      "repeats": 3,
+      "shared_depth": 10,
+      "shared_queries": 24,
+      "shared_work": 45,
+      "tree_work": 42
+    }
+  ]
+}
